@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import InternshipListings from '../components/InternshipListings'
 import CertificateVerification from '../components/CertificateVerification'
+import internshipsCareerBackground from '../assets/internships-career-background.jpg'
 
 export default function InternshipsPage() {
   const [internships, setInternships] = useState([])
@@ -33,7 +34,7 @@ export default function InternshipsPage() {
         .internships-page { --internships-ink: #123541; --internships-muted: #506971; --internships-teal: #0f7774; --internships-border: rgba(15,119,116,.16); min-height: 100%; overflow: hidden; background: #f2f8f6; color: var(--internships-ink); }
         .internships-container { position: relative; z-index: 1; width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
         .internships-page section { position: relative; }
-        .internships-hero { isolation: isolate; display: flex; min-height: 470px; align-items: center; overflow: hidden; background: linear-gradient(120deg, #e1f0ed 0%, #f7fbf9 68%, #edf6f3 100%); }
+        .internships-hero { isolation: isolate; display: flex; min-height: 470px; align-items: center; overflow: hidden; background-color: #eaf4f1; background-image: linear-gradient(90deg, rgba(234,244,241,.76) 0%, rgba(247,251,249,.62) 55%, rgba(237,246,243,.72) 100%), url(${internshipsCareerBackground}); background-position: center; background-size: cover; background-repeat: no-repeat; }
         .internships-hero::before, .internships-hero::after { position: absolute; z-index: -1; content: ''; pointer-events: none; border: 1px solid rgba(15,119,116,.11); border-radius: 50%; }
         .internships-hero::before { width: 540px; height: 540px; top: -225px; right: -80px; box-shadow: 0 0 0 34px rgba(15,119,116,.025), 0 0 0 70px rgba(209,154,27,.025); }
         .internships-hero::after { width: 280px; height: 280px; right: 7%; bottom: -180px; border-color: rgba(209,154,27,.18); }

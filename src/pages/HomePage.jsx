@@ -1,12 +1,14 @@
 import bridgeImage from '../assets/we-bridge-the-gap.jpg'
 import { Link } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { impactStats } from '../data/siteData'
 
 export default function HomePage() {
   const carouselRef = useRef(null)
+  const impactSectionRef = useRef(null)
   const isInteractingRef = useRef(false)
   const lastScrollLeftRef = useRef(0)
+  const [impactCounts, setImpactCounts] = useState(() => impactStats.map(() => 1))
 
   const categories = [
     {
@@ -148,6 +150,56 @@ export default function HomePage() {
     }
   }, [])
 
+  useEffect(() => {
+    const section = impactSectionRef.current
+    if (!section) return undefined
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let animationFrame = 0
+    let hasStarted = false
+
+    const startCounting = () => {
+      if (hasStarted) return
+      hasStarted = true
+
+      if (reducedMotion.matches) {
+        setImpactCounts(impactStats.map(({ target }) => target))
+        return
+      }
+
+      const duration = 1400
+      const startTime = performance.now()
+      const animate = (currentTime) => {
+        const progress = Math.min(1, (currentTime - startTime) / duration)
+        const easedProgress = 1 - (1 - progress) ** 4
+        setImpactCounts(impactStats.map(({ target }) => (
+          Math.min(target, Math.floor(1 + (target - 1) * easedProgress))
+        )))
+        if (progress < 1) animationFrame = window.requestAnimationFrame(animate)
+      }
+
+      animationFrame = window.requestAnimationFrame(animate)
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      startCounting()
+      return () => window.cancelAnimationFrame(animationFrame)
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        startCounting()
+        observer.disconnect()
+      }
+    }, { threshold: 0.25 })
+    observer.observe(section)
+
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(animationFrame)
+    }
+  }, [])
+
   return (
     <>
       <section
@@ -180,6 +232,50 @@ export default function HomePage() {
             <span>11th–12th Students</span>
             <span>College Ready</span>
             <span>1:1 Guidance</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="impact"
+        ref={impactSectionRef}
+        className="relative overflow-hidden bg-[#eaf4f1] py-16 sm:py-20 lg:py-24"
+        aria-labelledby="impact-heading"
+      >
+        <style>{`
+          .impact-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 42px; }
+          .impact-stat-card { display: flex; min-height: 190px; flex-direction: column; justify-content: center; border: 1px solid rgba(103,232,249,.22); border-radius: 24px; padding: 34px 28px; background: rgba(255,255,255,.97); box-shadow: 0 18px 50px rgba(18,53,65,.1); text-align: center; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+          .impact-stat-card:hover { transform: translateY(-4px); border-color: rgba(103,232,249,.55); box-shadow: 0 22px 58px rgba(34,211,238,.12); }
+          .impact-stat-value { color: #0f7774; font-size: clamp(3rem, 5vw, 4.75rem); font-weight: 900; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+          .impact-stat-label { margin: 18px auto 0; max-width: 230px; color: #35545d; font-size: .78rem; font-weight: 850; letter-spacing: .08em; line-height: 1.55; text-transform: uppercase; }
+          @media (max-width: 900px) { .impact-stat-grid { gap: 14px; }.impact-stat-card { min-height: 170px; padding: 28px 18px; }.impact-stat-label { font-size: .72rem; } }
+          @media (max-width: 700px) { .impact-stat-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }.impact-stat-card { min-height: 155px; }.impact-stat-value { font-size: 3.25rem; } }
+          @media (prefers-reduced-motion: reduce) { .impact-stat-card { transition: none; } }
+        `}</style>
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 id="impact-heading" className="text-3xl font-black tracking-tight text-navy sm:text-4xl lg:text-5xl">
+              Learning Today. Impacting Tomorrow.
+            </h2>
+            <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
+              Empowering students through practical learning, expert-led sessions and opportunities to grow.
+            </p>
+          </div>
+          <div className="impact-stat-grid" aria-label="Skill2Career impact statistics">
+            {impactStats.map((stat, index) => (
+              <article
+                className="impact-stat-card"
+                key={stat.label}
+                aria-label={`${stat.value} ${stat.label}`}
+              >
+                <div className="impact-stat-value" aria-hidden="true">
+                  {impactCounts[index] >= stat.target
+                    ? stat.value
+                    : `${impactCounts[index]}${stat.countSuffix}`}
+                </div>
+                <p className="impact-stat-label">{stat.label}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -329,7 +425,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="impact" className="trust-section relative overflow-x-clip bg-[#030712] py-20 text-white sm:py-24 lg:py-28">
+      <section id="trust" className="trust-section relative overflow-x-clip bg-[#030712] py-20 text-white sm:py-24 lg:py-28">
         <style>{`
           .trust-section { isolation: isolate; }
           .trust-section::before { content: ''; position: absolute; inset: 0; z-index: -2; opacity: .48; background-image: radial-gradient(circle at 12% 20%, rgba(103,232,249,.7) 0 1px, transparent 1.5px), radial-gradient(circle at 78% 18%, rgba(255,255,255,.5) 0 1px, transparent 1.5px), radial-gradient(circle at 62% 76%, rgba(167,139,250,.45) 0 1px, transparent 1.5px); background-size: 260px 220px, 370px 300px, 460px 360px; animation: trust-stars 24s linear infinite; }
@@ -338,21 +434,11 @@ export default function HomePage() {
           .trust-card:hover { transform: translateY(-6px); border-color: rgba(103,232,249,.62); box-shadow: 0 0 28px rgba(34,211,238,.16), 0 20px 55px rgba(0,0,0,.28); }
           .trust-reveal { animation: trust-reveal .7s ease both; }
           .trust-reveal:nth-child(2) { animation-delay: .08s; }.trust-reveal:nth-child(3) { animation-delay: .16s; }.trust-reveal:nth-child(4) { animation-delay: .24s; }
-          .impact-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 42px; }
-          .impact-stat-card { display: flex; min-height: 190px; flex-direction: column; justify-content: center; border: 1px solid rgba(103,232,249,.22); border-radius: 24px; padding: 34px 28px; background: rgba(255,255,255,.97); box-shadow: 0 18px 50px rgba(0,0,0,.18); text-align: center; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
-          .impact-stat-card:hover { transform: translateY(-4px); border-color: rgba(103,232,249,.55); box-shadow: 0 22px 58px rgba(34,211,238,.12); }
-          .impact-stat-value { color: #0f7774; font-size: clamp(3rem, 5vw, 4.75rem); font-weight: 900; letter-spacing: -.055em; line-height: 1; }
-          .impact-stat-label { margin: 18px auto 0; max-width: 230px; color: #35545d; font-size: .78rem; font-weight: 850; letter-spacing: .08em; line-height: 1.55; text-transform: uppercase; }
-          @media (max-width: 900px) { .impact-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }.impact-stat-card { min-height: 170px; padding: 28px 18px; }.impact-stat-label { font-size: .72rem; } }
-          @media (max-width: 700px) { .impact-stat-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }.impact-stat-card { min-height: 155px; }.impact-stat-value { font-size: 3.25rem; } }
-          @media (max-width: 767px) {
-            .impact-stat-grid { grid-template-columns: 1fr; }
-          }
           @keyframes trust-stars { to { background-position: 260px 220px, -370px 300px, 460px -360px; } }
           @keyframes trust-reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
           @media (prefers-reduced-motion: reduce) {
             .trust-section::before, .trust-reveal { animation: none; }
-            .trust-card, .impact-stat-card { transition: none; }
+            .trust-card { transition: none; }
           }
         `}</style>
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -373,19 +459,6 @@ export default function HomePage() {
             <article className="trust-card trust-reveal rounded-3xl p-7"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-sm font-black text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.14)]">04</div><h3 className="mt-6 text-xl font-bold text-white">Future-Ready</h3><p className="mt-3 text-sm leading-7 text-slate-300">Build the technical, creative, and professional skills needed for tomorrow's opportunities.</p></article>
           </div>
 
-          <div className="mx-auto mt-16 max-w-3xl text-center sm:mt-20">
-            <h2 className="text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">Learning Today. Impacting Tomorrow.</h2>
-            <p className="mt-5 text-base leading-8 text-slate-300 sm:text-lg">Empowering students through practical learning, expert-led sessions and opportunities to grow.</p>
-          </div>
-
-          <div className="impact-stat-grid" aria-label="Skill2Career impact statistics">
-            {impactStats.map((stat) => (
-              <article className="impact-stat-card" key={stat.label}>
-                <div className="impact-stat-value">{stat.value}</div>
-                <p className="impact-stat-label">{stat.label}</p>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 

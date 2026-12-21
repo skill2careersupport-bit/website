@@ -8,9 +8,9 @@ export const stats = [
 ]
 
 export const impactStats = [
-  { label: 'Students Reached', value: '1K+' },
-  { label: 'Webinars & Workshops Conducted', value: '20+' },
-  { label: 'Learning Hours Delivered', value: '30h+' },
+  { label: 'Students Reached', value: '1K+', target: 1000, countSuffix: '+' },
+  { label: 'Webinars & Workshops Conducted', value: '20+', target: 20, countSuffix: '+' },
+  { label: 'Learning Hours Delivered', value: '30h+', target: 30, countSuffix: 'h+' },
 ]
 
 export const featureCards = [
