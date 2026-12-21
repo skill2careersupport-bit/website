@@ -7,6 +7,12 @@ export const stats = [
   { label: 'Top outcomes', value: '4.9/5' },
 ]
 
+export const impactStats = [
+  { label: 'Students Reached', value: '1K+' },
+  { label: 'Webinars & Workshops Conducted', value: '20+' },
+  { label: 'Learning Hours Delivered', value: '30h+' },
+]
+
 export const featureCards = [
   {
     title: 'Focused learning paths',

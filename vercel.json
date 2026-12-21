@@ -1,8 +1,12 @@
 {
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/", "destination": "/index.html" },
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/about/", "destination": "/about/index.html" },
+    { "source": "/internships", "destination": "/internships/index.html" },
+    { "source": "/internships/", "destination": "/internships/index.html" },
     { "source": "/programs", "destination": "/programs/index.html" },
     { "source": "/programs/", "destination": "/programs/index.html" },
     { "source": "/webinars", "destination": "/webinars/index.html" },

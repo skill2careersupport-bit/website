@@ -21,6 +21,12 @@ export const pageMetadata = [
       'Discover Skill2Career, a growing EdTech platform helping students explore career opportunities, develop essential skills and understand emerging technologies.',
   },
   {
+    path: '/internships',
+    title: 'Internships & Careers – Skill2Career',
+    description:
+      'Explore Skill2Career internship opportunities and take your next step towards practical experience and career growth.',
+  },
+  {
     path: '/programs',
     title: 'Upcoming Programs & Workshops – Skill2Career',
     description:

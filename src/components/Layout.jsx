@@ -6,6 +6,7 @@ import skill2careerWhiteLogo from '../assets/skill2career-logo-white.png'
 const navItems = [
   { label: 'Home', path: '/' },
   { label: 'About', path: '/about' },
+  { label: 'Internships', path: '/internships' },
   { label: 'Upcoming Programs', path: '/programs' },
   { label: 'Past Programs', path: '/webinars' },
   { label: 'Contact', path: '/contact' },
@@ -123,6 +124,7 @@ export default function Layout({ children }) {
               <nav className="mt-5 flex flex-col items-start gap-3 text-sm text-slate-300">
                 <Link to="/" className="transition hover:text-cyan-200">Home</Link>
                 <Link to="/about" className="transition hover:text-cyan-200">About</Link>
+                <Link to="/internships" className="transition hover:text-cyan-200">Internships</Link>
                 <Link to="/programs" className="transition hover:text-cyan-200">Upcoming Programs</Link>
                 <Link to="/webinars" className="transition hover:text-cyan-200">Past Programs</Link>
               </nav>

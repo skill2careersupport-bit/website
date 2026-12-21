@@ -42,3 +42,23 @@ The Vite development server does not run Vercel serverless functions. To test co
 ```sh
 npm run build
 ```
+
+## Internships, certificates and administration
+
+The internships and certificate system uses PostgreSQL. Configure these environment variables in Vercel and local `.env` files:
+
+- `DATABASE_URL`: PostgreSQL connection string.
+- `DATABASE_SSL`: set to `false` only for a local database that does not require SSL; the default is SSL.
+- `ADMIN_SESSION_SECRET`: random secret of at least 32 characters.
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: one-time values used by the admin seed script.
+
+Run the database migration and create the first administrator:
+
+```sh
+npm run db:migrate
+npm run db:seed-admin
+```
+
+The protected administration page is available at `/admin`. API routes `/api/internships`, `/api/certificates`, and `/api/admin/auth` require the configured database and session secret.
+
+No database credentials or administrator passwords belong in `VITE_*` variables, source code, or Git.

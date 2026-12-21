@@ -6,6 +6,8 @@ import ContactPage from './pages/ContactPage'
 import FAQPage from './pages/FAQPage'
 import FutureXThemesPage from './pages/FutureXThemesPage'
 import HomePage from './pages/HomePage'
+import InternshipsPage from './pages/InternshipsPage'
+import AdminPage from './pages/AdminPage'
 import ProgramsPage from './pages/ProgramsPage'
 import WebinarsPage from './pages/WebinarsPage'
 import { getPageMetadata, siteUrl, socialMetadata } from './seo'
@@ -63,6 +65,8 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/internships" element={<InternshipsPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/programs" element={<ProgramsPage />} />
         <Route path="/programs/futurex-2026/themes" element={<FutureXThemesPage />} />
         <Route path="/webinars" element={<WebinarsPage />} />
