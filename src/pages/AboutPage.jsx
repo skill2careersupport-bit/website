@@ -37,11 +37,24 @@ const teamMembers = [
   { name: 'Arshiya Samreen K', role: 'CGO & Co-Founder', image: arshiyaImage, linkedin: 'https://www.linkedin.com/in/arshiya-samreen-661269316/' },
 ]
 
-function SectionLabel({ children }) {
-  return <div className="about-label"><span />{children}<span /></div>
+function SectionLabel({ children, className = '' }) {
+  return <div className={`about-label ${className}`}><span />{children}<span /></div>
+}
+
+function updateFeatureGlow(event) {
+  if (event.pointerType === 'touch') return
+  const bounds = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--feature-glow-x', `${event.clientX - bounds.right}px`)
+  event.currentTarget.style.setProperty('--feature-glow-y', `${event.clientY - bounds.top}px`)
+}
+
+function resetFeatureGlow(event) {
+  event.currentTarget.style.removeProperty('--feature-glow-x')
+  event.currentTarget.style.removeProperty('--feature-glow-y')
 }
 
 export default function AboutPage() {
+  const featureSectionRef = useRef(null)
   const missionVisionRef = useRef(null)
   const missionVisionLinesRef = useRef([])
   const valuesSectionRef = useRef(null)
@@ -49,6 +62,34 @@ export default function AboutPage() {
   const goalsRoadmapRef = useRef(null)
   const goalCardRefs = useRef([])
   const goalPathRefs = useRef([])
+
+  useEffect(() => {
+    const section = featureSectionRef.current
+    if (!section) return undefined
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let settleTimer = 0
+    section.classList.add('about-feature--ready')
+
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      section.classList.add('about-feature--visible')
+      section.classList.add('about-feature--settled')
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      section.classList.add('about-feature--visible')
+      settleTimer = window.setTimeout(() => section.classList.add('about-feature--settled'), 1200)
+      observer.disconnect()
+    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' })
+
+    observer.observe(section)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(settleTimer)
+    }
+  }, [])
 
   useEffect(() => {
     const section = valuesSectionRef.current
@@ -379,7 +420,51 @@ export default function AboutPage() {
         .about-card h3 { position: relative; z-index: 1; margin: 22px 0 0; color: white; font-size: 1.25rem; }
         .about-card p { position: relative; z-index: 1; margin: 12px 0 0; color: #a9bad3; line-height: 1.8; }
         .about-team-photo { display: block; width: 100%; height: auto; border: 1px solid rgba(103,232,249,.34); border-radius: 24px; box-shadow: 0 0 0 1px rgba(96,165,250,.12), 0 0 36px rgba(34,211,238,.2), 0 24px 70px rgba(0,0,0,.32); }
-        .about-feature-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; margin-top: 48px; }.about-feature-card { grid-column: span 2; animation: about-feature-reveal .7s ease both; }.about-feature-card:nth-child(2) { animation-delay: .08s; }.about-feature-card:nth-child(3) { animation-delay: .16s; }.about-feature-card:nth-child(4) { grid-column: 2 / span 2; animation-delay: .24s; }.about-feature-card:nth-child(5) { grid-column: 4 / span 2; animation-delay: .32s; }
+        .about-feature-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; margin-top: 48px; }.about-feature-card { grid-column: span 2; }
+        .about-feature-card:nth-child(4) { grid-column: 2 / span 2; }.about-feature-card:nth-child(5) { grid-column: 4 / span 2; }
+        .about-feature--ready .about-feature-label span { transform: scaleX(0); }
+        .about-feature--ready .about-feature-heading { clip-path: inset(100% 0 0 0); transform: translate3d(0, 20px, 0); }
+        .about-feature--ready .about-feature-card { opacity: 0; transform: translate3d(0, 26px, 0); }
+        .about-feature--ready:not(.about-feature--settled) .about-feature-card { transition-delay: var(--feature-delay); }
+        .about-feature--settled .about-feature-card { transition-delay: 0s; }
+        .about-feature-label span { transform-origin: center; transition: transform .72s cubic-bezier(.16,1,.3,1); }
+        .about-feature-label span:first-child { transform-origin: right center; }
+        .about-feature-label span:last-child { transform-origin: left center; }
+        .about-feature-heading { transition: clip-path .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+        .about-feature-grid .about-feature-card { --feature-delay: 0ms; transition: transform .72s cubic-bezier(.16,1,.3,1), opacity .65s cubic-bezier(.16,1,.3,1); will-change: transform, opacity; }
+        .about-feature-grid .about-feature-card:nth-child(2) { --feature-delay: 90ms; }
+        .about-feature-grid .about-feature-card:nth-child(3) { --feature-delay: 180ms; }
+        .about-feature-grid .about-feature-card:nth-child(4) { --feature-delay: 270ms; }
+        .about-feature-grid .about-feature-card:nth-child(5) { --feature-delay: 360ms; }
+        .about-feature--visible .about-feature-label span { transform: scaleX(1); }
+        .about-feature--visible .about-feature-heading { clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0); }
+        .about-feature--visible .about-feature-card { opacity: 1; transform: translate3d(0, 0, 0); }
+        .about-feature-grid .about-feature-card { isolation: isolate; }
+        .about-page .about-feature-grid .about-feature-card::after { z-index: -1; top: 0; right: auto; left: 100%; width: 180px; height: 180px; background: radial-gradient(circle, rgba(209,154,27,.19) 0%, rgba(209,154,27,.1) 42%, transparent 72%) !important; opacity: .58; transform: translate3d(var(--feature-glow-x, 0px), var(--feature-glow-y, 0px), 0) translate(-50%, -50%); transition: opacity .3s ease, transform .2s ease-out; will-change: transform; }
+        .about-feature-grid:has(.about-feature-card:hover) .about-feature-card:not(:hover),
+        .about-feature-grid:has(.about-feature-card:focus-within) .about-feature-card:not(:focus-within) { opacity: .72; }
+        .about-feature-grid:has(.about-feature-card:hover) .about-feature-card,
+        .about-feature-grid:has(.about-feature-card:focus-within) .about-feature-card { transition-delay: 0s; }
+        .about-page .about-feature-grid .about-feature-card:hover,
+        .about-page .about-feature-grid .about-feature-card:focus-within { transform: translate3d(0, -6px, 0); border-color: rgba(15,119,116,.16) !important; box-shadow: 0 16px 42px rgba(18,53,65,.08) !important; }
+        .about-feature-card:hover::after,
+        .about-feature-card:focus-within::after { opacity: 1; }
+        .about-feature-card .about-card__icon { position: relative; z-index: 1; transition: transform .32s cubic-bezier(.16,1,.3,1); }
+        .about-feature-card--sparkle:hover .about-card__icon,
+        .about-feature-card--sparkle:focus-within .about-card__icon { animation: about-feature-sparkle .58s cubic-bezier(.16,1,.3,1) both; }
+        .about-feature-card--arrow:hover .about-card__icon,
+        .about-feature-card--arrow:focus-within .about-card__icon { transform: translate3d(2px, -2px, 0); }
+        .about-feature-card--target:hover .about-card__icon,
+        .about-feature-card--target:focus-within .about-card__icon { animation: about-feature-pulse .9s ease-in-out infinite; }
+        .about-feature-card--diamond:hover .about-card__icon,
+        .about-feature-card--diamond:focus-within .about-card__icon { transform: rotate(8deg) scale(1.05); }
+        .about-feature-card--community .about-card__icon::after { position: absolute; inset: 50%; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; content: ''; opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+        .about-feature-card--community:hover .about-card__icon::after,
+        .about-feature-card--community:focus-within .about-card__icon::after { animation: about-feature-ripple .9s ease-out infinite; }
+        @keyframes about-feature-sparkle { 50% { transform: rotate(18deg) scale(1.12); } }
+        @keyframes about-feature-pulse { 50% { transform: scale(1.08); } }
+        @keyframes about-feature-ripple { 0% { opacity: .65; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); } }
+        @media (prefers-reduced-motion: reduce) { .about-feature--ready .about-feature-label span, .about-feature--ready .about-feature-heading, .about-feature--ready .about-feature-card { opacity: 1; clip-path: none; transform: none; } .about-feature-grid .about-feature-card { transition: none; will-change: auto; } .about-feature-card .about-card__icon, .about-feature-grid .about-feature-card::after { animation: none !important; transition: none; will-change: auto; } }
         .about-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 48px; }
         .about-profile { min-height: 420px; padding: 18px; text-align: center; transition: transform .4s cubic-bezier(.2,.8,.2,1), border-color .3s ease, box-shadow .4s ease; }
         .about-profile:hover, .about-profile:focus-visible { transform: translateY(-8px); border-color: rgba(15,119,116,.55); box-shadow: 0 22px 42px rgba(18,53,65,.16), 0 0 24px rgba(15,119,116,.12); }
@@ -399,7 +484,6 @@ export default function AboutPage() {
         @media (max-width: 800px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 520px; }.about-hero__earth { background-position: 64% center; opacity: .5; }.about-hero__shade { background: linear-gradient(90deg, rgba(2,6,23,.94), rgba(2,6,23,.7)); }.about-hero__content { padding: 84px 0; }.about-section { padding: 76px 0; }.about-two-col { grid-template-columns: 1fr; gap: 36px; }.about-glass-grid { grid-template-columns: 1fr; margin-top: 32px; }.about-feature-grid, .about-team-grid { margin-top: 32px; }.about-profile { min-height: 370px; }.about-profile__image-wrap { height: 280px; }.about-cta__content { padding: 76px 0; } }
         @media (max-width: 1000px) { .about-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.about-feature-card:nth-child(4), .about-feature-card:nth-child(5) { grid-column: auto; } }
         @media (max-width: 600px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 480px; }.about-hero__content { padding: 72px 0; }.about-section { padding: 60px 0; }.about-team-grid, .about-feature-grid { grid-template-columns: 1fr; gap: 14px; }.about-feature-card, .about-feature-card:nth-child(4), .about-feature-card:nth-child(5) { grid-column: auto; }.about-glass-grid { gap: 14px; }.about-card { padding: 24px; }.about-profile { min-height: 330px; }.about-profile__image-wrap { height: 240px; }.about-cta__content { padding: 64px 0; }.about-cta__actions { flex-direction: column; }.about-button { width: min(100%, 260px); } }
-        @keyframes about-feature-reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { .about-page *, .about-page *::before, .about-page *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
       `}</style>
 
@@ -477,7 +561,13 @@ export default function AboutPage() {
 
       <section className="about-section"><div className="about-container"><SectionLabel>The people behind the work</SectionLabel><h2 className="about-heading">Meet Our Team</h2><div className="about-team-grid">{teamMembers.map((member) => <a className="about-glass about-profile" href={member.linkedin} target="_blank" rel="noopener noreferrer" key={member.name}><div className="about-profile__image-wrap"><img className="about-profile__image" src={member.image} alt={member.name} /><span className="about-profile__linkedin">View LinkedIn profile &rarr;</span></div><h3>{member.name}</h3><p>{member.role}</p></a>)}</div></div></section>
 
-      <section className="about-section about-section--deep"><div className="about-container"><SectionLabel>What moves students forward</SectionLabel><h2 className="about-heading">Why Students Choose Skill2Career</h2><p className="about-copy mt-5 max-w-2xl">More than learning — we help students understand where they are going and how to get there.</p><div className="about-feature-grid"><article className="about-glass about-card about-feature-card"><div className="about-card__icon">✦</div><h3>Student-Led Approach</h3><p>Built with a deep understanding of the challenges students face.</p></article><article className="about-glass about-card about-feature-card"><div className="about-card__icon">↗</div><h3>Practical Learning</h3><p>Learn through workshops, webinars, projects, and real-world experiences.</p></article><article className="about-glass about-card about-feature-card"><div className="about-card__icon">◎</div><h3>Career-Focused Guidance</h3><p>Understand career options and make confident decisions about your future.</p></article><article className="about-glass about-card about-feature-card"><div className="about-card__icon">◇</div><h3>Future-Ready Skills</h3><p>Develop technical and professional skills for a rapidly changing world.</p></article><article className="about-glass about-card about-feature-card"><div className="about-card__icon">⊙</div><h3>Supportive Community</h3><p>Connect, learn, and grow with other students on the same journey.</p></article></div></div></section>
+      <section className="about-section about-section--deep about-feature-section" ref={featureSectionRef}><div className="about-container"><SectionLabel className="about-feature-label">What moves students forward</SectionLabel><h2 className="about-heading about-feature-heading">Why Students Choose Skill2Career</h2><p className="about-copy mt-5 max-w-2xl">More than learning — we help students understand where they are going and how to get there.</p><div className="about-feature-grid">
+        <article className="about-glass about-card about-feature-card about-feature-card--sparkle" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">✦</div><h3>Student-Led Approach</h3><p>Built with a deep understanding of the challenges students face.</p></article>
+        <article className="about-glass about-card about-feature-card about-feature-card--arrow" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">↗</div><h3>Practical Learning</h3><p>Learn through workshops, webinars, projects, and real-world experiences.</p></article>
+        <article className="about-glass about-card about-feature-card about-feature-card--target" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">◎</div><h3>Career-Focused Guidance</h3><p>Understand career options and make confident decisions about your future.</p></article>
+        <article className="about-glass about-card about-feature-card about-feature-card--diamond" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">◇</div><h3>Future-Ready Skills</h3><p>Develop technical and professional skills for a rapidly changing world.</p></article>
+        <article className="about-glass about-card about-feature-card about-feature-card--community" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">⊙</div><h3>Supportive Community</h3><p>Connect, learn, and grow with other students on the same journey.</p></article>
+      </div></div></section>
 
       <section className="about-cta"><div className="about-cta__earth" style={{ backgroundImage: `url(${earthImage})` }} aria-hidden="true" /><div className="about-cta__shade" aria-hidden="true" /><div className="about-stars absolute inset-0" aria-hidden="true" /><div className="about-container about-cta__content"><SectionLabel>Start your next chapter</SectionLabel><h2 className="about-heading mx-auto">Ready to Build Your Future?</h2><p className="about-copy mx-auto mt-5 max-w-2xl">Find a program, explore a new skill, and take one clear step toward your future.</p><div className="about-cta__actions"><a className="about-button" href="/#programs">Explore Programs <span aria-hidden="true">→</span></a><a className="about-button about-button--ghost" href="https://chat.whatsapp.com/E8gcofln72DKXFbHZ4vsDd" target="_blank" rel="noopener noreferrer">Join Our Community <span aria-hidden="true">→</span></a></div></div></section>
     </div>

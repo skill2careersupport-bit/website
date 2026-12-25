@@ -6,6 +6,7 @@ import { impactStats } from '../data/siteData'
 export default function HomePage() {
   const carouselRef = useRef(null)
   const impactSectionRef = useRef(null)
+  const trustSectionRef = useRef(null)
   const isInteractingRef = useRef(false)
   const lastScrollLeftRef = useRef(0)
   const [impactCounts, setImpactCounts] = useState(() => impactStats.map(() => 1))
@@ -198,6 +199,27 @@ export default function HomePage() {
       observer.disconnect()
       window.cancelAnimationFrame(animationFrame)
     }
+  }, [])
+
+  useEffect(() => {
+    const section = trustSectionRef.current
+    if (!section) return undefined
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      section.dataset.revealed = 'true'
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        section.dataset.revealed = 'true'
+        observer.disconnect()
+      }
+    }, { threshold: 0.2 })
+
+    observer.observe(section)
+    return () => observer.disconnect()
   }, [])
 
   return (
@@ -425,20 +447,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="trust" className="trust-section relative overflow-x-clip bg-[#030712] py-20 text-white sm:py-24 lg:py-28">
+      <section
+        id="trust"
+        ref={trustSectionRef}
+        className="trust-section relative overflow-x-clip bg-[#030712] py-20 text-white sm:py-24 lg:py-28"
+        data-revealed="false"
+      >
         <style>{`
           .trust-section { isolation: isolate; }
-          .trust-section::before { content: ''; position: absolute; inset: 0; z-index: -2; opacity: .48; background-image: radial-gradient(circle at 12% 20%, rgba(103,232,249,.7) 0 1px, transparent 1.5px), radial-gradient(circle at 78% 18%, rgba(255,255,255,.5) 0 1px, transparent 1.5px), radial-gradient(circle at 62% 76%, rgba(167,139,250,.45) 0 1px, transparent 1.5px); background-size: 260px 220px, 370px 300px, 460px 360px; animation: trust-stars 24s linear infinite; }
+          .trust-section::before { content: ''; position: absolute; inset: 0; z-index: -2; opacity: .48; background-image: radial-gradient(circle at 12% 20%, rgba(103,232,249,.7) 0 1px, transparent 1.5px), radial-gradient(circle at 78% 18%, rgba(255,255,255,.5) 0 1px, transparent 1.5px), radial-gradient(circle at 62% 76%, rgba(167,139,250,.45) 0 1px, transparent 1.5px); background-size: 260px 220px, 370px 300px, 460px 360px; }
           .trust-section::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 84% 12%, rgba(37,99,235,.24), transparent 28%), linear-gradient(180deg, rgba(3,7,18,.35), rgba(3,7,18,.96)); }
-          .trust-card { border: 1px solid rgba(125,211,252,.2); background: linear-gradient(145deg, rgba(15,31,58,.78), rgba(7,14,31,.72)); box-shadow: inset 0 1px rgba(255,255,255,.06), 0 18px 50px rgba(0,0,0,.2); backdrop-filter: blur(18px); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
-          .trust-card:hover { transform: translateY(-6px); border-color: rgba(103,232,249,.62); box-shadow: 0 0 28px rgba(34,211,238,.16), 0 20px 55px rgba(0,0,0,.28); }
-          .trust-reveal { animation: trust-reveal .7s ease both; }
-          .trust-reveal:nth-child(2) { animation-delay: .08s; }.trust-reveal:nth-child(3) { animation-delay: .16s; }.trust-reveal:nth-child(4) { animation-delay: .24s; }
-          @keyframes trust-stars { to { background-position: 260px 220px, -370px 300px, 460px -360px; } }
-          @keyframes trust-reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+          .trust-heading-reveal { clip-path: inset(0 0 100%); opacity: 0; transform: translateY(18px); transition: clip-path .75s cubic-bezier(.16,1,.3,1), opacity .55s cubic-bezier(.16,1,.3,1), transform .75s cubic-bezier(.16,1,.3,1); will-change: clip-path, opacity, transform; }
+          .trust-section[data-revealed="true"] .trust-heading-reveal { clip-path: inset(0); opacity: 1; transform: translateY(0); }
+          .trust-card-grid { position: relative; isolation: isolate; }
+          .trust-journey-line { position: absolute; z-index: 0; top: 48px; right: 0; left: 0; display: none; height: 2px; background: rgba(15,119,116,.28); transform: scaleX(0); transform-origin: left center; transition: transform 1.2s cubic-bezier(.16,1,.3,1) .25s; will-change: transform; }
+          .trust-section[data-revealed="true"] .trust-journey-line { transform: scaleX(1); }
+          .trust-card { position: relative; z-index: 1; overflow: hidden; border: 1px solid rgba(125,211,252,.2); background: linear-gradient(145deg, rgba(15,31,58,.78), rgba(7,14,31,.72)); box-shadow: inset 0 1px rgba(255,255,255,.06), 0 18px 50px rgba(0,0,0,.2); backdrop-filter: blur(18px); clip-path: inset(0 0 100%); opacity: 0; transform: translateY(22px); transition: clip-path .8s cubic-bezier(.16,1,.3,1), opacity .65s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); will-change: clip-path, opacity, transform; }
+          .trust-card::before { position: absolute; top: 0; right: 28px; left: 28px; height: 3px; border-radius: 0 0 999px 999px; background: #0f7774; content: ''; transform: scaleX(0); transform-origin: left center; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+          .trust-section[data-revealed="true"] .trust-card { clip-path: inset(0); opacity: 1; transform: translateY(0); }
+          .trust-section[data-revealed="true"] .trust-card:nth-of-type(1) { transition-delay: .65s, .65s, .65s; }
+          .trust-section[data-revealed="true"] .trust-card:nth-of-type(2) { transition-delay: .75s, .75s, .75s; }
+          .trust-section[data-revealed="true"] .trust-card:nth-of-type(3) { transition-delay: .85s, .85s, .85s; }
+          .trust-section[data-revealed="true"] .trust-card:nth-of-type(4) { transition-delay: .95s, .95s, .95s; }
+          .trust-card:hover, .trust-card:focus-within { transform: translateY(-8px); border-color: rgba(15,119,116,.48) !important; box-shadow: 0 18px 42px rgba(15,119,116,.18) !important; }
+          .trust-section[data-revealed="true"] .trust-card:is(:hover, :focus-within) { transition-delay: 0s; }
+          .trust-card:hover::before, .trust-card:focus-within::before { transform: scaleX(1); }
+          .trust-section .trust-card:hover .trust-number, .trust-section .trust-card:focus-within .trust-number { border-color: #0f7774 !important; background: #0f7774 !important; color: #fff !important; }
+          .trust-card-grid:has(.trust-card:hover) .trust-card:not(:hover), .trust-card-grid:has(.trust-card:focus-within) .trust-card:not(:focus-within) { opacity: .7; }
+          @media (min-width: 1024px) { .trust-journey-line { display: block; } }
           @media (prefers-reduced-motion: reduce) {
-            .trust-section::before, .trust-reveal { animation: none; }
-            .trust-card { transition: none; }
+            .trust-heading-reveal, .trust-card { clip-path: none; opacity: 1; transform: none; transition: none; }
+            .trust-journey-line { transform: scaleX(1); transition: none; }
+            .trust-card::before { transition: none; }
+            .trust-card:hover, .trust-card:focus-within { transform: none; }
           }
         `}</style>
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -448,15 +489,16 @@ export default function HomePage() {
               Built for the journey
               <span className="h-px w-8 bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.8)]" />
             </div>
-            <h2 className="text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">Why Students Trust Skill2Career</h2>
+            <h2 className="trust-heading-reveal text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">Why Students Trust Skill2Career</h2>
             <p className="mt-5 text-base leading-8 text-slate-300 sm:text-lg">Built by students, for students — connecting practical learning with clear guidance and opportunities to grow.</p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-            <article className="trust-card trust-reveal rounded-3xl p-7"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-sm font-black text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.14)]">01</div><h3 className="mt-6 text-xl font-bold text-white">Student-Led</h3><p className="mt-3 text-sm leading-7 text-slate-300">We understand the challenges students face because we are building this journey with students.</p></article>
-            <article className="trust-card trust-reveal rounded-3xl p-7"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-300/40 bg-blue-400/10 text-sm font-black text-blue-200 shadow-[0_0_20px_rgba(96,165,250,0.14)]">02</div><h3 className="mt-6 text-xl font-bold text-white">Practical Learning</h3><p className="mt-3 text-sm leading-7 text-slate-300">Learn skills through workshops, webinars, projects, and real-world learning experiences.</p></article>
-            <article className="trust-card trust-reveal rounded-3xl p-7"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/40 bg-violet-400/10 text-sm font-black text-violet-200 shadow-[0_0_20px_rgba(167,139,250,0.14)]">03</div><h3 className="mt-6 text-xl font-bold text-white">Career-Focused</h3><p className="mt-3 text-sm leading-7 text-slate-300">Get guidance that helps you understand your options and make confident career decisions.</p></article>
-            <article className="trust-card trust-reveal rounded-3xl p-7"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-sm font-black text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.14)]">04</div><h3 className="mt-6 text-xl font-bold text-white">Future-Ready</h3><p className="mt-3 text-sm leading-7 text-slate-300">Build the technical, creative, and professional skills needed for tomorrow's opportunities.</p></article>
+          <div className="trust-card-grid mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            <span className="trust-journey-line" aria-hidden="true" />
+            <article className="trust-card rounded-3xl p-7"><div className="trust-number flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-sm font-black text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.14)]">01</div><h3 className="mt-6 text-xl font-bold text-white">Student-Led</h3><p className="mt-3 text-sm leading-7 text-slate-300">We understand the challenges students face because we are building this journey with students.</p></article>
+            <article className="trust-card rounded-3xl p-7"><div className="trust-number flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-300/40 bg-blue-400/10 text-sm font-black text-blue-200 shadow-[0_0_20px_rgba(96,165,250,0.14)]">02</div><h3 className="mt-6 text-xl font-bold text-white">Practical Learning</h3><p className="mt-3 text-sm leading-7 text-slate-300">Learn skills through workshops, webinars, projects, and real-world learning experiences.</p></article>
+            <article className="trust-card rounded-3xl p-7"><div className="trust-number flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/40 bg-violet-400/10 text-sm font-black text-violet-200 shadow-[0_0_20px_rgba(167,139,250,0.14)]">03</div><h3 className="mt-6 text-xl font-bold text-white">Career-Focused</h3><p className="mt-3 text-sm leading-7 text-slate-300">Get guidance that helps you understand your options and make confident career decisions.</p></article>
+            <article className="trust-card rounded-3xl p-7"><div className="trust-number flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-sm font-black text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.14)]">04</div><h3 className="mt-6 text-xl font-bold text-white">Future-Ready</h3><p className="mt-3 text-sm leading-7 text-slate-300">Build the technical, creative, and professional skills needed for tomorrow's opportunities.</p></article>
           </div>
 
         </div>
