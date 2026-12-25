@@ -127,7 +127,7 @@ export default function ProgramsPage() {
 
               <div className="futurex-date">
                 <span className="futurex-date__icon" aria-hidden="true">⌁</span>
-                <span><span className="futurex-date__label">Ideathon event date</span><span className="futurex-date__value">19th December 2026</span></span>
+                <span><span className="futurex-date__label">Ideathon presentation date</span><span className="futurex-date__value">26th &amp; 27th December 2026</span></span>
               </div>
 
               <div className="futurex-opportunity"><strong>Innovate together. Get recognized.</strong><br />Top 3 teams and 2 top performers will receive internship opportunities.</div>
