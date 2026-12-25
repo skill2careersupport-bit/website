@@ -1,4 +1,3 @@
-import earthImage from '../assets/earth-space.jpg'
 import aboutGirlImage from '../assets/about-girl.png'
 import teamGroupImage from '../assets/team-group.png'
 import logarakshikaImage from '../assets/logarakshika.png'
@@ -55,6 +54,7 @@ function resetFeatureGlow(event) {
 
 export default function AboutPage() {
   const featureSectionRef = useRef(null)
+  const ctaSectionRef = useRef(null)
   const missionVisionRef = useRef(null)
   const missionVisionLinesRef = useRef([])
   const valuesSectionRef = useRef(null)
@@ -89,6 +89,28 @@ export default function AboutPage() {
       observer.disconnect()
       window.clearTimeout(settleTimer)
     }
+  }, [])
+
+  useEffect(() => {
+    const section = ctaSectionRef.current
+    if (!section) return undefined
+
+    section.classList.add('about-cta--ready')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      section.classList.add('about-cta--visible')
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      section.classList.add('about-cta--visible')
+      observer.disconnect()
+    }, { threshold: 0.22, rootMargin: '0px 0px -6% 0px' })
+
+    observer.observe(section)
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
@@ -478,12 +500,62 @@ export default function AboutPage() {
         .about-profile:hover .about-profile__linkedin, .about-profile:focus-visible .about-profile__linkedin { opacity: 1; transform: translateY(0); }
         .about-profile h3 { margin: 20px 0 0; color: white; font-size: 1.05rem; }
         .about-profile p { margin: 6px 0 0; color: #7dd3fc; font-size: .85rem; font-weight: 700; }
-        .about-cta { overflow: hidden; background: #020617; }.about-cta__earth { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .34; }.about-cta__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2,6,23,.95), rgba(2,6,23,.58), rgba(2,6,23,.85)); }.about-cta__content { position: relative; z-index: 2; padding: 110px 0; text-align: center; }.about-cta .about-heading { max-width: 620px; margin: 14px auto 0; text-wrap: balance; }.about-cta__actions { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 30px; }
-        .about-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 14px 22px; border: 1px solid rgba(103,232,249,.55); border-radius: 999px; color: #04111f; background: var(--about-cyan); font-size: .9rem; font-weight: 800; box-shadow: 0 0 25px rgba(34,211,238,.2); transition: transform .25s ease, box-shadow .25s ease; }.about-button:hover { transform: translateY(-3px); box-shadow: 0 0 35px rgba(34,211,238,.5); }.about-button--ghost { color: white; background: rgba(15,31,58,.65); }
+        .about-cta { overflow: hidden; padding: 110px 0 82px; background: #edf5f2; }
+        .about-cta__content { position: relative; z-index: 2; text-align: center; }
+        .about-cta__card { position: relative; isolation: isolate; overflow: hidden; min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 78px 40px; border: 1px solid rgba(15,119,116,.13); border-radius: 28px; background: linear-gradient(135deg, #edf7f4 0%, #f8fbf9 52%, #fff 100%); box-shadow: 0 24px 70px rgba(18,53,65,.08), inset 0 1px rgba(255,255,255,.92); }
+        .about-cta__aura { position: absolute; z-index: -1; width: 300px; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .42; filter: blur(38px); }
+        .about-cta__aura--teal { top: -160px; left: 8%; background: rgba(125,211,195,.58); animation: about-cta-aura-teal 14s ease-in-out infinite alternate; }
+        .about-cta__aura--gold { right: 4%; bottom: -180px; background: rgba(234,204,145,.4); animation: about-cta-aura-gold 17s ease-in-out infinite alternate; }
+        @keyframes about-cta-aura-teal { to { transform: translate3d(38px, 30px, 0) scale(1.08); } }
+        @keyframes about-cta-aura-gold { to { transform: translate3d(-34px, -24px, 0) scale(1.1); } }
+        .about-cta__chip { position: absolute; padding: 10px 15px; border: 1px solid rgba(15,119,116,.13); border-radius: 999px; color: #3c6668; background: rgba(255,255,255,.72); box-shadow: 0 8px 24px rgba(18,53,65,.06); font-size: .76rem; font-weight: 750; letter-spacing: .01em; animation: about-cta-chip-float 5.5s ease-in-out infinite; }
+        .about-cta__chip--webinars { top: 17%; left: 9%; }
+        .about-cta__chip--projects { top: 22%; right: 8%; animation-delay: -1.7s; }
+        .about-cta__chip--community { right: 4%; bottom: 6%; animation-delay: -3.2s; }
+        @keyframes about-cta-chip-float { 50% { transform: translate3d(0, -7px, 0); } }
+        .about-cta__label { color: #0f7774; }
+        .about-cta__label span { box-shadow: none; transform-origin: center; }
+        .about-cta .about-heading { max-width: 680px; margin: 20px auto 0; color: #123541; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.02; text-wrap: balance; }
+        .about-cta__future { position: relative; display: inline-block; white-space: nowrap; }
+        .about-cta__underline { position: absolute; right: 0; bottom: -.08em; left: 0; height: .075em; border-radius: 999px; background: #0f7774; transform: scaleX(0); transform-origin: left center; }
+        .about-cta__copy { max-width: 720px; margin: 22px auto 0; color: #506971; font-size: clamp(1rem, 1.8vw, 1.2rem); line-height: 1.8; }
+        .about-cta__actions { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 30px; }
+        .about-button { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 14px 25px; border: 1px solid #0f7774; border-radius: 999px; color: white; background: #0f7774; font-size: .92rem; font-weight: 800; box-shadow: 0 12px 26px rgba(15,119,116,.18); transition: transform .25s ease; }
+        .about-button::before { position: absolute; z-index: -1; inset: 0; border-radius: inherit; content: ''; pointer-events: none; }
+        .about-button--primary::before { background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.3) 50%, transparent 75%); opacity: 0; transform: translate3d(-120%, 0, 0); transition: transform .65s ease, opacity .2s ease; }
+        .about-button--ghost { color: #123541; background: rgba(255,255,255,.76); box-shadow: none; }
+        .about-button--ghost::before { background: #0f7774; transform: scaleX(0); transform-origin: left center; transition: transform .48s cubic-bezier(.16,1,.3,1); }
+        .about-button__arrow { display: inline-block; transition: transform .25s ease; }
+        .about-button:focus-visible { outline: 3px solid #d19a1b; outline-offset: 4px; }
+        @media (hover: hover) {
+          .about-button:hover { transform: translate3d(0, -3px, 0); }
+          .about-page .about-button--primary:hover { box-shadow: 0 15px 32px rgba(15,119,116,.24) !important; }
+          .about-button--primary:hover::before { opacity: 1; transform: translate3d(120%, 0, 0); }
+          .about-page .about-button--ghost:hover { color: white !important; }
+          .about-button--ghost:hover::before { transform: scaleX(1); }
+          .about-button:hover .about-button__arrow { transform: translateX(4px); }
+        }
+        .about-cta__trust { margin: 22px 0 0; color: #668087; font-size: .82rem; letter-spacing: .015em; }
+        .about-cta--ready .about-cta__label span { transform: scaleX(0); }
+        .about-cta--ready .about-cta__heading { clip-path: inset(100% 0 0); transform: translate3d(0, 22px, 0); }
+        .about-cta--ready .about-cta__copy,
+        .about-cta--ready .about-cta__actions,
+        .about-cta--ready .about-cta__trust { opacity: 0; transform: translate3d(0, 12px, 0); }
+        .about-cta__label span { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+        .about-cta__heading { transition: clip-path .85s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1); }
+        .about-cta__underline { transition: transform .8s cubic-bezier(.16,1,.3,1) .38s; }
+        .about-cta__copy, .about-cta__actions, .about-cta__trust { transition: opacity .65s ease .18s, transform .65s cubic-bezier(.16,1,.3,1) .18s; }
+        .about-cta--visible .about-cta__label span { transform: scaleX(1); }
+        .about-cta--visible .about-cta__heading { clip-path: inset(0 0 0); transform: translate3d(0, 0, 0); }
+        .about-cta--visible .about-cta__underline { transform: scaleX(1); }
+        .about-cta--visible .about-cta__copy,
+        .about-cta--visible .about-cta__actions,
+        .about-cta--visible .about-cta__trust { opacity: 1; transform: translate3d(0, 0, 0); }
         @media (max-width: 1000px) { .about-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 800px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 520px; }.about-hero__earth { background-position: 64% center; opacity: .5; }.about-hero__shade { background: linear-gradient(90deg, rgba(2,6,23,.94), rgba(2,6,23,.7)); }.about-hero__content { padding: 84px 0; }.about-section { padding: 76px 0; }.about-two-col { grid-template-columns: 1fr; gap: 36px; }.about-glass-grid { grid-template-columns: 1fr; margin-top: 32px; }.about-feature-grid, .about-team-grid { margin-top: 32px; }.about-profile { min-height: 370px; }.about-profile__image-wrap { height: 280px; }.about-cta__content { padding: 76px 0; } }
+        @media (max-width: 800px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 520px; }.about-hero__earth { background-position: 64% center; opacity: .5; }.about-hero__shade { background: linear-gradient(90deg, rgba(2,6,23,.94), rgba(2,6,23,.7)); }.about-hero__content { padding: 84px 0; }.about-section { padding: 76px 0; }.about-two-col { grid-template-columns: 1fr; gap: 36px; }.about-glass-grid { grid-template-columns: 1fr; margin-top: 32px; }.about-feature-grid, .about-team-grid { margin-top: 32px; }.about-profile { min-height: 370px; }.about-profile__image-wrap { height: 280px; }.about-cta { padding: 72px 0 58px; }.about-cta__card { min-height: 390px; padding: 68px 28px; }.about-cta__chip { display: none; } }
         @media (max-width: 1000px) { .about-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.about-feature-card:nth-child(4), .about-feature-card:nth-child(5) { grid-column: auto; } }
-        @media (max-width: 600px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 480px; }.about-hero__content { padding: 72px 0; }.about-section { padding: 60px 0; }.about-team-grid, .about-feature-grid { grid-template-columns: 1fr; gap: 14px; }.about-feature-card, .about-feature-card:nth-child(4), .about-feature-card:nth-child(5) { grid-column: auto; }.about-glass-grid { gap: 14px; }.about-card { padding: 24px; }.about-profile { min-height: 330px; }.about-profile__image-wrap { height: 240px; }.about-cta__content { padding: 64px 0; }.about-cta__actions { flex-direction: column; }.about-button { width: min(100%, 260px); } }
+        @media (max-width: 600px) { .about-container { width: min(100% - 32px, 600px); }.about-hero { min-height: 480px; }.about-hero__content { padding: 72px 0; }.about-section { padding: 60px 0; }.about-team-grid, .about-feature-grid { grid-template-columns: 1fr; gap: 14px; }.about-feature-card, .about-feature-card:nth-child(4), .about-feature-card:nth-child(5) { grid-column: auto; }.about-glass-grid { gap: 14px; }.about-card { padding: 24px; }.about-profile { min-height: 330px; }.about-profile__image-wrap { height: 240px; }.about-cta { padding: 48px 0 38px; }.about-cta__card { min-height: 0; padding: 58px 20px; border-radius: 22px; }.about-cta .about-heading { font-size: clamp(2.5rem, 11vw, 3.8rem); }.about-cta__copy { margin-top: 18px; font-size: .98rem; line-height: 1.7; }.about-cta__actions { flex-direction: column; width: 100%; margin-top: 24px; }.about-button { width: min(100%, 280px); }.about-cta__trust { max-width: 270px; margin-top: 18px; line-height: 1.6; } }
+        @media (prefers-reduced-motion: reduce) { .about-cta__aura, .about-cta__chip { animation: none !important; }.about-cta--ready .about-cta__label span, .about-cta--ready .about-cta__heading, .about-cta--ready .about-cta__underline, .about-cta--ready .about-cta__copy, .about-cta--ready .about-cta__actions, .about-cta--ready .about-cta__trust { opacity: 1; clip-path: none; transform: none; transition: none; }.about-button, .about-button::before, .about-button__arrow { transition: none !important; } }
         @media (prefers-reduced-motion: reduce) { .about-page *, .about-page *::before, .about-page *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
       `}</style>
 
@@ -569,7 +641,25 @@ export default function AboutPage() {
         <article className="about-glass about-card about-feature-card about-feature-card--community" onPointerMove={updateFeatureGlow} onPointerLeave={resetFeatureGlow}><div className="about-card__icon" aria-hidden="true">⊙</div><h3>Supportive Community</h3><p>Connect, learn, and grow with other students on the same journey.</p></article>
       </div></div></section>
 
-      <section className="about-cta"><div className="about-cta__earth" style={{ backgroundImage: `url(${earthImage})` }} aria-hidden="true" /><div className="about-cta__shade" aria-hidden="true" /><div className="about-stars absolute inset-0" aria-hidden="true" /><div className="about-container about-cta__content"><SectionLabel>Start your next chapter</SectionLabel><h2 className="about-heading mx-auto">Ready to Build Your Future?</h2><p className="about-copy mx-auto mt-5 max-w-2xl">Find a program, explore a new skill, and take one clear step toward your future.</p><div className="about-cta__actions"><a className="about-button" href="/#programs">Explore Programs <span aria-hidden="true">→</span></a><a className="about-button about-button--ghost" href="https://chat.whatsapp.com/E8gcofln72DKXFbHZ4vsDd" target="_blank" rel="noopener noreferrer">Join Our Community <span aria-hidden="true">→</span></a></div></div></section>
+      <section className="about-cta" ref={ctaSectionRef}>
+        <div className="about-container about-cta__content">
+          <div className="about-cta__card">
+            <span className="about-cta__aura about-cta__aura--teal" aria-hidden="true" />
+            <span className="about-cta__aura about-cta__aura--gold" aria-hidden="true" />
+            <span className="about-cta__chip about-cta__chip--webinars" aria-hidden="true">Live Webinars</span>
+            <span className="about-cta__chip about-cta__chip--projects" aria-hidden="true">Hands-On Projects</span>
+            <span className="about-cta__chip about-cta__chip--community" aria-hidden="true">Student Community</span>
+            <SectionLabel className="about-cta__label">Start your next chapter</SectionLabel>
+            <h2 className="about-heading about-cta__heading">Ready to Build<br className="hidden sm:block" /> Your <span className="about-cta__future">Future?<span className="about-cta__underline" aria-hidden="true" /></span></h2>
+            <p className="about-copy about-cta__copy">Find a program, explore a new skill, and take one clear step toward your future.</p>
+            <div className="about-cta__actions">
+              <a className="about-button about-button--primary" href="/#programs">Explore Programs <span className="about-button__arrow" aria-hidden="true">→</span></a>
+              <a className="about-button about-button--ghost" href="https://chat.whatsapp.com/E8gcofln72DKXFbHZ4vsDd" target="_blank" rel="noopener noreferrer">Join Our Community <span className="about-button__arrow" aria-hidden="true">→</span></a>
+            </div>
+            <p className="about-cta__trust">Open to all students · Practical, beginner-friendly tracks</p>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
